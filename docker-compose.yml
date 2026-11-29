@@ -1,0 +1,16 @@
+# 回归定位 API。把开发者的本地 Git 仓库只读挂载进容器：
+#   REPO_PATH_HOST=/path/to/your/repo docker compose up --build
+services:
+  api:
+    build: .
+    image: regression-bisect-api
+    ports:
+      - "${PORT:-8000}:8000"
+    environment:
+      # 容器内仓库路径（对应挂载点）
+      REPO_PATH: /repo
+      # CI 最大并发测试数（题目约定为 2）
+      MAX_CONCURRENT_TESTS: "2"
+    volumes:
+      - ${REPO_PATH_HOST:-.}:/repo:ro
+    restart: unless-stopped
